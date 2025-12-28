@@ -1,0 +1,343 @@
+ML Lab Programs
+Program 1: Find-S Algorithm
+import csv
+
+# Open and read the CSV file
+with open('MLlab.csv', 'r') as cfe:
+    reader = csv.reader(cfe, delimiter=',')
+    train = []
+    for row in reader:
+        train.append(row)
+        
+print(train)
+
+# Initialize hypothesis
+hypo = ['0'] * 6
+row = len(train)
+col = 6
+
+# Find-S Logic
+for i in range(row):
+    if train[i][6] == "Yes": # Check for positive example
+        for j in range(col):
+            if hypo[j] == '0':
+                hypo[j] = train[i][j]
+            elif hypo[j] != train[i][j]:
+                hypo[j] = '?'
+                
+print(hypo)
+
+Program 2: Linear Regression
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+
+# Load and clean data
+df = pd.read_csv('kc_house_data.csv')
+df = df.drop(['id', 'date'], axis=1)
+
+y = df['price']
+x = df.drop('price', axis=1)
+
+# Split data
+x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=2)
+
+# Train model
+reg = LinearRegression().fit(x_train, y_train)
+score = reg.score(x_test, y_test)
+print(score)
+
+# Predict
+y_pred = reg.predict(x_test)
+
+# Plot Actual vs Predicted
+plt.figure(figsize=(8,6))
+plt.scatter(y_test, y_pred)
+plt.plot(y_test, y_test) # Reference line
+plt.xlabel("Actual House Price")
+plt.ylabel("Predicted House Price")
+plt.title("Actual vs Predicted House Prices (Linear Regression)")
+plt.show()
+
+Program 3: Logistic Regression
+import pandas as pd
+from sklearn.datasets import load_diabetes
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+import matplotlib.pyplot as plt
+from sklearn.metrics import accuracy_score, confusion_matrix
+import numpy as np
+import seaborn as sns
+
+# Load data
+diabetes = load_diabetes()
+x, y = diabetes.data, diabetes.target
+
+# Convert target to binary classification
+y_binary = (y > np.median(y)).astype(int)
+
+# Split and Scale data
+x_train, x_test, y_train, y_test = train_test_split(x, y_binary, test_size=0.2, random_state=42)
+scaler = StandardScaler()
+x_train = scaler.fit_transform(x_train)
+x_test = scaler.fit_transform(x_test)
+
+# Train model
+model = LogisticRegression()
+model.fit(x_train, y_train)
+
+# Predict
+y_pred = model.predict(x_test)
+accuracy = accuracy_score(y_test, y_pred)
+print("Accuracy:", accuracy)
+print(confusion_matrix(y_test, y_pred))
+
+# Visualize
+plt.figure(figsize=(8, 6))
+sns.scatterplot(x=x_test[:, 2], y=x_test[:, 8], hue=y_test, palette={0: 'blue', 1: 'red'}, marker='o')
+plt.xlabel("BMI")
+plt.ylabel("Age")
+plt.title("Logistic Regression Decision Boundary\nAccuracy: {:.2f}%".format(accuracy * 100))
+plt.legend(title="Diabetes", loc="upper right")
+plt.show()
+
+Program 4: Decision Tree
+import numpy as np
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+import matplotlib.pyplot as plt
+
+# Load and clean data
+df = pd.read_csv("adult.csv")
+df.replace('?', np.nan, inplace=True)
+df.dropna(inplace=True)
+df.drop(['fnlwgt', 'educational-num', 'marital-status', 'relationship', 'race'], axis=1, inplace=True)
+
+# Prepare features and target
+X = df.drop('income', axis=1)
+y = LabelEncoder().fit_transform(df['income'])
+X = pd.get_dummies(X)
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.33, random_state=42)
+
+# Train model
+clf = DecisionTreeClassifier(max_depth=5)
+clf.fit(X_train, y_train)
+
+# Predict and Evaluate
+y_pred = clf.predict(X_test)
+print("Model Accuracy:", accuracy_score(y_test, y_pred))
+cm = confusion_matrix(y_test, y_pred)
+print("\n Confusion Matrix:\n", cm)
+print("\n Classification Report: \n", classification_report(y_test, y_pred))
+
+# Visualize Tree
+plt.figure(figsize=(14,14))
+plot_tree(clf, fontsize=10, filled=True)
+plt.title("Decision Tree trained on adult income dataset")
+plt.show()
+
+Program 5: SVM
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score
+from sklearn.preprocessing import LabelEncoder
+
+# Load and clean data
+df = pd.read_csv("smaller_adult.csv")
+df.replace("?", np.nan, inplace=True)
+df.dropna(inplace=True)
+df.drop_duplicates(inplace=True)
+
+# Select features
+X = df[['age', 'workclass', 'educational-num', 'occupation', 'gender', 'hours-per-week']]
+y = LabelEncoder().fit_transform(df['income'])
+X = pd.get_dummies(X)
+
+# Split data
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.33, random_state=42)
+
+# Train Linear SVM
+clf = SVC(kernel='linear', gamma='auto')
+clf.fit(X_train, y_train)
+
+# Predict
+y_pred = clf.predict(X_test)
+print("Accuracy:", accuracy_score(y_test, y_pred))
+
+Program 6: Naive Bayes (Gaussian)
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import confusion_matrix
+from sklearn.preprocessing import StandardScaler
+from sklearn.naive_bayes import GaussianNB
+
+# Load data
+df = pd.read_csv("iris_data.csv")
+y = df['class']
+x = df.drop('class', axis=1)
+
+# Split data
+x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=42)
+
+# Scale data
+sc = StandardScaler()
+x_train = sc.fit_transform(x_train)
+x_test = sc.fit_transform(x_test)
+
+# Train Model
+nb = GaussianNB()
+nb.fit(x_train, y_train)
+
+# Predict
+y_pred = nb.predict(x_test)
+print(y_pred)
+
+# Evaluate
+cm = confusion_matrix(y_test, y_pred)
+print(cm)
+accuracy = (cm[0,0] + cm[1,1] + cm[2,2]) / np.sum(cm)
+print(accuracy)
+
+Program 7: K-Means Clustering
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+
+# Load data
+df = pd.read_csv("wine-clustering.csv")
+
+# Exploratory Analysis
+print(df.head())
+print(df.describe().T)
+df.info()
+sns.pairplot(df)
+
+# Clustering on selected features
+selected_features = df[['OD280', 'Alcohol']]
+kmeans_obj = KMeans(n_clusters=3)
+kmeans_obj.fit(selected_features)
+
+# Get centers
+centers = kmeans_obj.cluster_centers_
+print(centers)
+
+# Visualization
+sns.scatterplot(x=selected_features['OD280'], y=selected_features['Alcohol'], hue=kmeans_obj.labels_)
+plt.scatter(kmeans_obj.cluster_centers_[:,0], kmeans_obj.cluster_centers_[:,1], s=200, c='red')
+plt.show()
+
+Program 8: KNN Algorithm
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score
+from sklearn.neighbors import KNeighborsClassifier
+
+# Load data
+data = pd.read_csv('breast-cancer-wisconsin-data_data (1).csv')
+
+# Drop unnecessary columns
+data = data.drop(["id", "Unnamed: 32"], axis=1)
+
+# Separate features and target
+y = data['diagnosis']
+x = data.drop(['diagnosis'], axis=1)
+
+# Split data
+x_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.2, random_state=42)
+
+# Train KNN
+knn_cfr = KNeighborsClassifier(n_neighbors=3)
+knn_cfr.fit(x_train, y_train)
+
+# Predict
+y_pred = knn_cfr.predict(x_test)
+
+# Accuracy
+acc = accuracy_score(y_test, y_pred)
+print(acc)
+
+Program 9: Principal Component Analysis (PCA)
+import pandas as pd
+from sklearn.decomposition import PCA
+import matplotlib.pyplot as plt
+
+# Load data
+df = pd.read_csv("diabetes.csv")
+row, col = df.shape
+print("The dimension of the dataset is: ", col)
+
+# Apply PCA
+pca = PCA(n_components=5)
+reduced_dim = pca.fit_transform(df)
+
+# Convert to DataFrame
+reduced_dim = pd.DataFrame(reduced_dim, columns=['pc1', 'pc2', 'pc3', 'pc4', 'pc5'])
+
+row, col = reduced_dim.shape
+print("The reduced dimension of the dataset is: ", col)
+
+# Visualize first two components
+plt.figure(figsize=(8,3))
+plt.scatter(reduced_dim['pc1'], reduced_dim['pc2'])
+plt.show()
+
+Program 10: Ensemble Based Learning
+import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.svm import SVC
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.neural_network import MLPClassifier
+from sklearn.naive_bayes import GaussianNB
+from sklearn.preprocessing import LabelEncoder
+from sklearn.ensemble import RandomForestClassifier
+
+# Define Classifiers
+names = [
+    "K-Nearest Neighbors",
+    "Linear SVM",
+    "Decision Tree",
+    "Multilayer Perceptron",
+    "Gaussian Naive Bayes",
+    "Random Forest"
+]
+
+classifiers = [
+    KNeighborsClassifier(3),
+    SVC(kernel="linear", C=0.025),
+    DecisionTreeClassifier(max_depth=5),
+    MLPClassifier(alpha=1, max_iter=1000),
+    GaussianNB(),
+    RandomForestClassifier(n_estimators=100, max_depth=5, random_state=42)
+]
+
+# Load Data
+df = pd.read_csv("Iris_data.csv")
+X = df.iloc[:, :-1]
+y = df.iloc[:, -1]
+
+# Encode Target
+y = LabelEncoder().fit_transform(y)
+
+# Split Data
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.33, random_state=42)
+
+# Iterate through classifiers
+for name, clf in zip(names, classifiers):
+    clf.fit(X_train, y_train.ravel())
+    score = clf.score(X_test, y_test)
+    print("Classifier Name:", name, "Score:", score)
+
